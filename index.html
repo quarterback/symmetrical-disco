@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TTB Label Verification Prototype</title>
+    <script src="https://cdn.jsdelivr.net/npm/@uswds/uswds@3.13.0/dist/js/uswds-init.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@uswds/uswds@3.13.0/dist/css/uswds.min.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@uswds/uswds@3.13.0/dist/js/uswds.min.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <section class="usa-banner" aria-label="Official government website">
+      <div class="usa-accordion">
+        <header class="usa-banner__header">
+          <div class="usa-banner__inner">
+            <div class="grid-col-auto">
+              <img class="usa-banner__header-flag" src="https://cdn.jsdelivr.net/npm/@uswds/uswds@3.13.0/dist/img/us_flag_small.png" alt="" />
+            </div>
+            <div class="grid-col-fill tablet:grid-col-auto">
+              <p class="usa-banner__header-text">An official website prototype for label review workflows</p>
+              <p class="usa-banner__header-action" aria-hidden="true">Here is how you know</p>
+            </div>
+            <button class="usa-accordion__button usa-banner__button" aria-expanded="false" aria-controls="gov-banner">
+              <span class="usa-banner__button-text">Here is how you know</span>
+            </button>
+          </div>
+        </header>
+        <div class="usa-banner__content usa-accordion__content" id="gov-banner" hidden>
+          <div class="grid-row grid-gap-lg">
+            <div class="usa-banner__guidance tablet:grid-col-6">
+              <img class="usa-banner__icon usa-media-block__img" src="https://cdn.jsdelivr.net/npm/@uswds/uswds@3.13.0/dist/img/icon-dot-gov.svg" role="img" alt="" aria-hidden="true" />
+              <div class="usa-media-block__body">
+                <p><strong>Official websites use .gov</strong><br />This is a prototype interface for a take-home exercise, not a production government service.</p>
+              </div>
+            </div>
+            <div class="usa-banner__guidance tablet:grid-col-6">
+              <img class="usa-banner__icon usa-media-block__img" src="https://cdn.jsdelivr.net/npm/@uswds/uswds@3.13.0/dist/img/icon-https.svg" role="img" alt="" aria-hidden="true" />
+              <div class="usa-media-block__body">
+                <p><strong>Secure review matters</strong><br />Uploaded labels are processed in the browser and are not stored by this prototype.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="usa-section app-shell">
+      <section class="grid-container" aria-labelledby="app-title">
+        <header class="app-header">
+          <div>
+            <p class="text-primary text-bold text-uppercase font-sans-3xs margin-bottom-1">TTB prototype</p>
+            <h1 class="font-sans-xl tablet:font-sans-2xl margin-y-0" id="app-title">Alcohol Label Verification</h1>
+          </div>
+          <div class="metric-strip" aria-live="polite">
+            <div class="usa-summary-box metric-box" role="status">
+              <div class="usa-summary-box__body">
+                <p class="metric-number" id="total-count">0</p>
+                <p class="metric-label">labels</p>
+              </div>
+            </div>
+            <div class="usa-summary-box metric-box" role="status">
+              <div class="usa-summary-box__body">
+                <p class="metric-number" id="pass-count">0</p>
+                <p class="metric-label">pass</p>
+              </div>
+            </div>
+            <div class="usa-summary-box metric-box" role="status">
+              <div class="usa-summary-box__body">
+                <p class="metric-number" id="review-count">0</p>
+                <p class="metric-label">review</p>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="app-layout">
+          <aside class="usa-card app-card" aria-label="Application inputs">
+            <div class="usa-card__container">
+              <div class="usa-card__header section-head">
+                <h2 class="usa-card__heading">Application data</h2>
+                <button class="usa-button usa-button--outline" type="button" id="load-sample">Load sample</button>
+              </div>
+              <div class="usa-card__body">
+                <form class="usa-form app-form">
+                  <label class="usa-label" for="sample-label">Sample label</label>
+                  <select class="usa-select" id="sample-label">
+                    <option value="bevi">Bevi Bianco Veneto</option>
+                    <option value="vida">Del Maguey Vida</option>
+                  </select>
+
+                  <label class="usa-label" for="brand">Brand name</label>
+                  <input class="usa-input" id="brand" autocomplete="off" placeholder="BEVI" />
+
+                  <label class="usa-label" for="classType">Class/type</label>
+                  <input class="usa-input" id="classType" autocomplete="off" placeholder="Skin Contact White Wine" />
+
+                  <label class="usa-label" for="abv">Alcohol content</label>
+                  <input class="usa-input" id="abv" autocomplete="off" placeholder="11% BY VOL" />
+
+                  <label class="usa-label" for="netContents">Net contents</label>
+                  <input class="usa-input" id="netContents" autocomplete="off" placeholder="1 L" />
+
+                  <label class="usa-label" for="producer">Producer or bottler</label>
+                  <input class="usa-input" id="producer" autocomplete="off" placeholder="Cellar Wines Distributing Inc" />
+
+                  <label class="usa-label" for="origin">Country of origin</label>
+                  <input class="usa-input" id="origin" autocomplete="off" placeholder="Italy" />
+
+                  <label class="usa-label" for="file-input">Label images</label>
+                  <div class="upload-zone" id="drop-zone">
+                    <input class="usa-file-input" id="file-input" type="file" accept="image/*" multiple />
+                    <div class="upload-copy">
+                      <strong>Drop label images here</strong>
+                      <span>or choose files for single or batch review</span>
+                    </div>
+                  </div>
+
+                  <button class="usa-button width-full margin-top-3" id="run-review" type="button">Review labels</button>
+                </form>
+              </div>
+            </div>
+          </aside>
+
+          <section class="usa-card review-surface" aria-label="Review results">
+            <div class="usa-card__container">
+              <div class="usa-card__header section-head">
+                <h2 class="usa-card__heading">Review queue</h2>
+                <span class="usa-tag bg-base-lighter text-base-darker" id="ocr-status">Ready</span>
+              </div>
+
+              <div class="usa-card__body">
+                <label class="usa-label maxw-none" for="manual-text">Extracted or pasted label text</label>
+                <textarea class="usa-textarea maxw-none" id="manual-text" rows="8" placeholder="Paste label text here if OCR is unavailable or the image is hard to read."></textarea>
+
+                <div class="results-grid margin-top-3" id="results" aria-live="polite">
+                  <div class="usa-alert usa-alert--info usa-alert--slim">
+                    <div class="usa-alert__body">
+                      <h3 class="usa-alert__heading">No labels reviewed yet</h3>
+                      <p class="usa-alert__text">Add application data, upload label images or paste label text, then run the review.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+</main>
+  </body>
+</html>
